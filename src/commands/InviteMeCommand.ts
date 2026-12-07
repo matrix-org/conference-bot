@@ -121,7 +121,8 @@ export class InviteMeCommand implements ICommand {
 
         // Support specifying the User ID(s) to be invited,
         // but default to the command user.
-        let userIds: string[] = args.slice(1);
+        // Empty arguments (e.g. from repeated spaces) are ignored.
+        let userIds: string[] = args.slice(1).filter(user_id => user_id !== "");
         if (userIds.length === 0) {
             userIds = [event['sender']];
         }
