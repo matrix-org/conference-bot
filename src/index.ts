@@ -24,6 +24,7 @@ import { HelpCommand } from "./commands/HelpCommand";
 import { BuildCommand } from "./commands/BuildCommand";
 import { Conference } from "./Conference";
 import { InviteCommand } from "./commands/InviteCommand";
+import { splitCommandArgs } from "./utils/commandArgs";
 import express from "express";
 import { Liquid } from "liquidjs";
 import {
@@ -282,7 +283,7 @@ export class ConferenceBot {
             if (!prefixUsed) return;
 
             const restOfBody = content['body'].substring(prefixUsed.length).trim();
-            const args = restOfBody.split(' ');
+            const args = splitCommandArgs(restOfBody);
             if (args.length <= 0) {
                 return await this.client.replyNotice(roomId, event, `Invalid command. Try ${prefixUsed.trim()} help`);
             }
