@@ -1,5 +1,5 @@
 import { test, expect } from "@jest/globals";
-import { removeCreatorFromPowerLevelOverride, roomVersionHasPrivilegedCreators } from "../../utils/roomVersions";
+import { privilegedCreatorsOf, removeCreatorFromPowerLevelOverride, roomVersionHasPrivilegedCreators } from "../../utils/roomVersions";
 
 test("roomVersionHasPrivilegedCreators", () => {
     expect(roomVersionHasPrivilegedCreators("1")).toBe(false);
@@ -40,4 +40,27 @@ test("removeCreatorFromPowerLevelOverride copes with missing power levels", () =
     expect(removeCreatorFromPowerLevelOverride({ name: "room" }, "@bot:example.org")).toEqual({ name: "room" });
     expect(removeCreatorFromPowerLevelOverride({ power_level_content_override: { ban: 50 } }, "@bot:example.org"))
         .toEqual({ power_level_content_override: { ban: 50 } });
+});
+
+test("privilegedCreatorsOf", () => {
+    // Older room versions have no privileged creators.
+    expect(privilegedCreatorsOf({ sender: "@bot:example.org", content: {} })).toEqual([]);
+    expect(privilegedCreatorsOf({ sender: "@bot:example.org", content: { room_version: "11" } })).toEqual([]);
+
+    expect(privilegedCreatorsOf({ sender: "@bot:example.org", content: { room_version: "12" } }))
+        .toEqual(["@bot:example.org"]);
+    expect(privilegedCreatorsOf({
+        sender: "@bot:example.org",
+        content: { room_version: "12", additional_creators: ["@other:example.org"] },
+    })).toEqual(["@bot:example.org", "@other:example.org"]);
+
+    // Malformed additional creators are ignored.
+    expect(privilegedCreatorsOf({
+        sender: "@bot:example.org",
+        content: { room_version: "12", additional_creators: ["@other:example.org", 42] },
+    })).toEqual(["@bot:example.org", "@other:example.org"]);
+    expect(privilegedCreatorsOf({
+        sender: "@bot:example.org",
+        content: { room_version: "12", additional_creators: "@other:example.org" },
+    })).toEqual(["@bot:example.org"]);
 });
