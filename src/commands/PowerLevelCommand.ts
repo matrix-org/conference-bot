@@ -18,6 +18,7 @@ import { ICommand } from "./ICommand";
 import { Conference } from "../Conference";
 import {ConferenceMatrixClient} from "../ConferenceMatrixClient";
 import {InviteMeCommand} from "./InviteMeCommand";
+import { getPrivilegedCreators } from "../utils/roomVersions";
 
 export class PowerLevelCommand implements ICommand {
 
@@ -41,6 +42,7 @@ export class PowerLevelCommand implements ICommand {
         if (roomGroups.has(args[1])) {
             const group = roomGroups.get(args[1])!;
             for (const roomId of group) {
+                await this.ensureNotPrivilegedCreator(targetId, roomId);
                 try {
                     await this.client.setUserPowerLevel(targetId, roomId, Number(pl));
                 }
@@ -57,6 +59,7 @@ export class PowerLevelCommand implements ICommand {
             catch (error) {
                 throw Error(`Error resolving room ${args[1]}`, {cause:error})
             }
+            await this.ensureNotPrivilegedCreator(targetId, targetRoomId);
             try {
                 await this.client.setUserPowerLevel(targetId, targetRoomId, Number(pl));
             }
@@ -68,7 +71,10 @@ export class PowerLevelCommand implements ICommand {
         return this.client.replyHtmlNotice(managementRoomId, event, "Power levels sent")
     }
 
+
+    private async ensureNotPrivilegedCreator(userId: string, roomId: string): Promise<void> {
+        if ((await getPrivilegedCreators(this.client, roomId)).includes(userId)) {
+            throw new Error(`${userId} created room ${roomId} and so already has unlimited power there; their power level can't be changed`);
+        }
+    }
 }
-
-
-
