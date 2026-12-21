@@ -54,7 +54,7 @@ jobs:
         uses: actions/cache@v3
         with:
           path: homerunner
-          key: ${{ runner.os }}-homerunner-${{ needs.build-synapse.outputs.homerunnersha }}
+          key: ${{ runner.os }}-homerunner-${{ needs.build-homerunner.outputs.homerunnersha }}
           fail-on-cache-miss: true # Shouldn't happen, we build this in the needs step.
       - name: Checkout conference-bot
         uses: actions/checkout@v3

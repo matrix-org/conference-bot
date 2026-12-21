@@ -16,6 +16,7 @@ limitations under the License.
 
 import { ICommand } from "./ICommand";
 import {MatrixClient, MembershipEvent, PowerLevelsEventContent} from "matrix-bot-sdk";
+import { getPrivilegedCreators } from "../utils/roomVersions";
 
 export class CopyModeratorsCommand implements ICommand {
     public readonly prefixes = ["copymods", "copymoderators", "copy_mods", "copy_moderators"];
@@ -48,7 +49,11 @@ export class CopyModeratorsCommand implements ICommand {
         if (!toPl) toPl = {};
         if (!toPl['users']) toPl['users'] = {};
 
+        // Privileged creators of the target room must not be listed in its power levels.
+        const toCreators = await getPrivilegedCreators(this.client, toRoomId);
+
         for (const [userId, pl] of Object.entries(fromPl?.['users'] || {})) {
+            if (toCreators.includes(userId)) continue;
             const existingPl = toPl['users'][userId];
             if (!existingPl || existingPl < pl) {
                 toPl['users'][userId] = pl;

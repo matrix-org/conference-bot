@@ -1,5 +1,23 @@
 onlyBuiltDependencies:
   - '@matrix-org/matrix-sdk-crypto-nodejs'
 
-  # Needed for building the Bot SDK from source
-  - "@vector-im/matrix-bot-sdk"
+  # Needed for building the Bot SDK from source.
+  #
+  # Note: git-hosted packages must be allowlisted by their exact resolved key
+  # (name + specifier) rather than by package name alone, so this includes the
+  # URL of the exact commit tarball. If you bump the bot SDK git ref in
+  # package.json, update this key too (pnpm will print the exact key to use).
+  - "@vector-im/matrix-bot-sdk@https://codeload.github.com/element-hq/matrix-bot-sdk/tar.gz/bda48cf350e7eed936609a3bcecb04d57809a6ee"
+
+# Newer pnpm versions use `allowBuilds` (instead of `onlyBuiltDependencies`)
+# with the same exact resolved keys. Both are kept for compatibility with
+# older and newer pnpm versions (CI pins pnpm 10; Docker's corepack and local
+# devenv use newer pnpm).
+allowBuilds:
+  "@vector-im/matrix-bot-sdk@https://codeload.github.com/element-hq/matrix-bot-sdk/tar.gz/bda48cf350e7eed936609a3bcecb04d57809a6ee": true
+  "@matrix-org/matrix-sdk-crypto-nodejs": true
+
+  # Not needed; deny explicitly so newer pnpm versions don't fail with
+  # ERR_PNPM_IGNORED_BUILDS.
+  "@parcel/watcher": false
+  "es5-ext": false
