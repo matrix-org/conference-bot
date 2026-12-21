@@ -45,7 +45,7 @@ import { safeCreateRoom } from "./utils";
 import { IConfig, RunMode } from "./config";
 import { MatrixRoom } from "./models/MatrixRoom";
 import { Auditorium, AuditoriumBackstage } from "./models/Auditorium";
-import { ResolvedPersonIdentifier, resolveIdentifiers } from "./invites";
+import { resolveIdentifiers } from "./invites";
 import { PermissionsCommand } from "./commands/PermissionsCommand";
 import { InterestRoom } from "./models/InterestRoom";
 import { IStateEvent } from "./models/room_state";
@@ -719,24 +719,6 @@ export class Conference {
             return this.interestRooms[audOrInterestIdOrSlug];
         }
         return this.getAuditoriumBySlug(audOrInterestIdOrSlug);
-    }
-
-    public async ensurePermissionsFor(people: ResolvedPersonIdentifier[], roomId: string): Promise<void> {
-        const mxids = people.filter(t => !!t.mxid).map(r => r.mxid!);
-
-        // Now for the fun part: updating the power levels. We expect there to be sensible content
-        // already, so we just need to update the people map. We need to not forget ourselves otherwise
-        // we'll be unable to do promotions/demotions in the future.
-        const pls = await this.client.getRoomStateEvent(roomId, "m.room.power_levels", "");
-        pls['users'][await this.client.getUserId()] = 100;
-        for (let moderator of this.config.moderatorUserIds) {
-            pls['users'][moderator] = 100;
-        }
-        for (const userId of mxids) {
-            if (pls['users'][userId]) continue;
-            pls['users'][userId] = 50;
-        }
-        await this.client.sendStateEvent(roomId, "m.room.power_levels", "", pls);
     }
 
     /**
